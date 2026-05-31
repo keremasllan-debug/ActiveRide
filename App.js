@@ -59,7 +59,10 @@ const RX_CHARACTERISTIC_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 export default function App() {
   const [telemetry, setTelemetry] = useState({
     distanceCm: 15.0,
+    travelFL: 15.0,
     travelFR: 15.0,
+    travelRL: 15.0,
+    travelRR: 15.0,
     accX: 0.0,
     accY: 0.0,
     resultant: 0.0,
@@ -293,6 +296,7 @@ export default function App() {
               if (parts.length >= 7) {
                 const rawDist = parseFloat(parts[0]) || 0;
                 
+                // Exponential Moving Average filter (alpha = 0.15 for smooth suspension height)
                 const alpha = 0.15;
                 smoothedDistance.current = smoothedDistance.current * (1 - alpha) + rawDist * alpha;
                 const newDist = smoothedDistance.current;
@@ -314,9 +318,20 @@ export default function App() {
                   nPwmLR = parseInt(parts[9]) || 0;
                 }
 
+                const rollOffset = nAccY * 6.0;
+                const pitchOffset = nAccX * 4.0;
+                
+                const travelFR = newDist;
+                const travelFL = 15.0 - rollOffset + pitchOffset;
+                const travelRL = 15.0 - rollOffset - pitchOffset;
+                const travelRR = 15.0 + rollOffset - pitchOffset;
+
                 setTelemetry({
                   distanceCm: newDist,
-                  travelFR: Math.max(2, Math.min(70, newDist)),
+                  travelFL: Math.max(2, Math.min(70, travelFL)),
+                  travelFR: Math.max(2, Math.min(70, travelFR)),
+                  travelRL: Math.max(2, Math.min(70, travelRL)),
+                  travelRR: Math.max(2, Math.min(70, travelRR)),
                   accX: nAccX.toFixed(2), 
                   accY: nAccY.toFixed(2),
                   resultant: nRes.toFixed(2), 
@@ -344,6 +359,12 @@ export default function App() {
                   }]);
                 }
 
+                if (Math.random() > 0.75) {
+                  setHistory(h => ({
+                    velocity: [...h.velocity.slice(1), newVel],
+                    acceleration: [...h.acceleration.slice(1), nRes],
+                    distance: [...h.distance.slice(1), newDist],
+                  }));
                 }
               }
             } catch (e) {
