@@ -1,0 +1,23 @@
+{
+  "name": "adaptive_suspension_app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "expo": "~54.0.33",
+    "expo-dev-client": "~6.0.21",
+    "expo-status-bar": "~3.0.9",
+    "lucide-react-native": "^1.14.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-ble-plx": "^3.5.1",
+    "react-native-chart-kit": "^6.12.2",
+    "react-native-svg": "^15.15.4"
+  },
+  "private": true
+}
